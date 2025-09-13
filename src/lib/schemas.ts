@@ -59,3 +59,20 @@ export const compoundingCalculatorSchema = z.object({
 });
 
 export type CompoundingCalculatorSchema = z.infer<typeof compoundingCalculatorSchema>;
+
+export const transactionSchema = z.object({
+  id: z.string(),
+  type: z.enum(['buy', 'sell']),
+  date: z.string().refine((d) => !isNaN(Date.parse(d)), { message: "Invalid date format." }),
+  amount: z.coerce.number().positive({ message: "Amount must be positive." }),
+  price: z.coerce.number().positive({ message: "Price must be positive." }),
+});
+
+export type TransactionSchema = z.infer<typeof transactionSchema>;
+
+export const capitalGainsCalculatorSchema = z.object({
+  transactions: z.array(transactionSchema),
+  method: z.enum(['fifo', 'lifo', 'average']),
+});
+
+export type CapitalGainsCalculatorSchema = z.infer<typeof capitalGainsCalculatorSchema>;
