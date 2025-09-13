@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { convertCrypto } from "@/ai/flows/crypto-converter-flow";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,7 +27,6 @@ import { Input } from "@/components/ui/input";
 import { cryptoCurrencies, fiatCurrencies } from "@/lib/data";
 import { ConverterSchema, converterSchema } from "@/lib/schemas";
 import { CurrencyCombobox } from "./currency-combobox";
-import { convertCrypto } from "@/ai/flows/crypto-converter-flow";
 
 export function ConverterTab() {
   const [result, setResult] = useState<string | null>(null);
@@ -54,18 +54,29 @@ export function ConverterTab() {
         to: values.to,
       });
 
-      const fromLabel = cryptoCurrencies.find(c => c.value === values.from)?.label;
-      const toLabel = fiatCurrencies.find(f => f.value === values.to)?.label;
+      const fromLabel = cryptoCurrencies.find(
+        (c) => c.value === values.from
+      )?.label;
+      const toLabel = fiatCurrencies.find((f) => f.value === values.to)?.label;
+
+      const formatOptions: Intl.NumberFormatOptions = {
+        style: "currency",
+        currency: values.to.toUpperCase(),
+      };
+
+      if (convertedAmount > 0 && convertedAmount < 1) {
+        formatOptions.minimumFractionDigits = 2;
+        formatOptions.maximumFractionDigits = 8;
+      }
 
       setResult(
-        new Intl.NumberFormat("en-US", {
-          style: "currency",
-          currency: values.to.toUpperCase(),
-        }).format(convertedAmount)
+        new Intl.NumberFormat("en-US", formatOptions).format(convertedAmount)
       );
 
       setCalculation(
-        `${values.amount} ${fromLabel || values.from} to ${toLabel || values.to}`
+        `${values.amount} ${fromLabel || values.from} to ${
+          toLabel || values.to
+        }`
       );
     } catch (error) {
       console.error("Conversion failed:", error);
@@ -125,7 +136,7 @@ export function ConverterTab() {
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel>To (Fiat)</FormLabel>
-                   <CurrencyCombobox
+                  <CurrencyCombobox
                     items={fiatCurrencies}
                     value={field.value}
                     onChange={field.onChange}
