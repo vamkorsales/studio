@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { calculateMiningProfit } from "@/ai/flows/mining-calculator-flow";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -48,36 +49,16 @@ export function MiningCalculatorTab() {
     setIsCalculating(true);
     setDailyProfit(null);
 
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const crypto = cryptoCurrencies.find(
-      (c) => c.value.toLowerCase() === values.crypto.toLowerCase()
-    );
-
-    if (
-      crypto &&
-      crypto.blockReward &&
-      crypto.difficulty
-    ) {
-      // Simplified profitability calculation. This is for demonstration and not financially accurate.
-      const dailyRevenueUSD =
-        (((values.hashRate * 1e6) /
-          (crypto.difficulty * Math.pow(2, 32) / 600)) *
-          crypto.blockReward *
-          1) / 10; // Placeholder for rate
-
-      const powerCostPerDay =
-        (values.powerConsumption / 1000) * 24 * values.electricityCost;
-
-      const profit = dailyRevenueUSD - powerCostPerDay;
-
+    try {
+      const result = await calculateMiningProfit(values);
       setDailyProfit(
         new Intl.NumberFormat("en-US", {
           style: "currency",
           currency: "USD",
-        }).format(profit)
+        }).format(result.dailyProfit)
       );
-    } else {
+    } catch (error) {
+      console.error("Calculation failed:", error);
       setDailyProfit("Calculation error.");
     }
 
@@ -117,7 +98,7 @@ export function MiningCalculatorTab() {
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel>Cryptocurrency</FormLabel>
                   <CurrencySelect
-                    items={cryptoCurrencies}
+                    items={cryptoCurrencies.filter(c => c.difficulty && c.blockReward)}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select crypto..."
