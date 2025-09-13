@@ -38,3 +38,15 @@ export const dcaCalculatorSchema = z.object({
 });
 
 export type DcaCalculatorSchema = z.infer<typeof dcaCalculatorSchema>;
+
+export const futureValueCalculatorSchema = z.object({
+  crypto: z.string().min(1, { message: "Please select a cryptocurrency." }),
+  investmentAmount: z.coerce.number().positive({ message: "Investment amount must be positive." }),
+  currentPrice: z.coerce.number().positive({ message: "Current price must be positive." }),
+  targetPrice: z.coerce.number().positive({ message: "Target price must be positive." }),
+}).refine(data => data.targetPrice > data.currentPrice, {
+  message: "Target price must be greater than the current price.",
+  path: ["targetPrice"],
+});
+
+export type FutureValueCalculatorSchema = z.infer<typeof futureValueCalculatorSchema>;
