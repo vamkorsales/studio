@@ -69,12 +69,9 @@ export function CurrencyCombobox({
               {items.map((item) => (
                 <CommandItem
                   key={item.value}
-                  value={item.label} // Search by label
+                  value={item.value} // Use value for selection
                   onSelect={(currentValue) => {
-                    const selectedItem = items.find(i => i.label.toLowerCase() === currentValue.toLowerCase());
-                    if (selectedItem) {
-                      onChange(selectedItem.value.toLowerCase() === value.toLowerCase() ? "" : selectedItem.value);
-                    }
+                    onChange(currentValue === value ? "" : currentValue);
                     setOpen(false);
                   }}
                 >
