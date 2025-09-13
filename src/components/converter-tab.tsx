@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, ArrowRight } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { cryptoCurrencies, fiatCurrencies } from "@/lib/data";
 import { ConverterSchema, converterSchema } from "@/lib/schemas";
 import { CurrencyCombobox } from "./currency-combobox";
+import { convertCrypto } from "@/ai/flows/crypto-converter-flow";
 
 export function ConverterTab() {
   const [result, setResult] = useState<string | null>(null);
@@ -36,7 +37,7 @@ export function ConverterTab() {
     resolver: zodResolver(converterSchema),
     defaultValues: {
       amount: 1,
-      from: "btc",
+      from: "bitcoin",
       to: "usd",
     },
   });
@@ -46,33 +47,28 @@ export function ConverterTab() {
     setResult(null);
     setCalculation(null);
 
-    // Simulate API call/calculation delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    try {
+      const { convertedAmount } = await convertCrypto({
+        amount: values.amount,
+        from: values.from,
+        to: values.to,
+      });
 
-    const fromCrypto = cryptoCurrencies.find(
-      (c) => c.value.toLowerCase() === values.from.toLowerCase()
-    );
-    const toFiat = fiatCurrencies.find(
-      (f) => f.value.toLowerCase() === values.to.toLowerCase()
-    );
-
-    if (fromCrypto && toFiat && fromCrypto.rate) {
-      const amountInUSD = values.amount * fromCrypto.rate;
-      const finalAmount = amountInUSD / toFiat.rate; // Convert from USD to target fiat
+      const fromLabel = cryptoCurrencies.find(c => c.value === values.from)?.label;
+      const toLabel = fiatCurrencies.find(f => f.value === values.to)?.label;
 
       setResult(
         new Intl.NumberFormat("en-US", {
           style: "currency",
           currency: values.to.toUpperCase(),
-          maximumFractionDigits: 2,
-        }).format(finalAmount)
+        }).format(convertedAmount)
       );
 
       setCalculation(
-        `${values.amount} ${fromCrypto.label} to ${toFiat.label}`
+        `${values.amount} ${fromLabel || values.from} to ${toLabel || values.to}`
       );
-    } else {
-      // Handle error case
+    } catch (error) {
+      console.error("Conversion failed:", error);
       setResult("Error in conversion.");
     }
 
