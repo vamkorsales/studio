@@ -26,7 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { cryptoCurrencies, fiatCurrencies } from "@/lib/data";
 import { ConverterSchema, converterSchema } from "@/lib/schemas";
-import { CurrencyCombobox } from "./currency-combobox";
+import { CurrencySelect } from "./currency-select";
 
 export function ConverterTab() {
   const [result, setResult] = useState<string | null>(null);
@@ -118,12 +118,11 @@ export function ConverterTab() {
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel>From (Crypto)</FormLabel>
-                  <CurrencyCombobox
+                  <CurrencySelect
                     items={cryptoCurrencies}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select crypto..."
-                    emptyText="No cryptocurrency found."
                   />
                   <FormMessage />
                 </FormItem>
@@ -135,12 +134,11 @@ export function ConverterTab() {
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel>To (Fiat)</FormLabel>
-                  <CurrencyCombobox
+                  <CurrencySelect
                     items={fiatCurrencies}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select fiat..."
-                    emptyText="No fiat currency found."
                   />
                   <FormMessage />
                 </FormItem>

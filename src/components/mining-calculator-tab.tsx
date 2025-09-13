@@ -28,7 +28,7 @@ import {
   MiningCalculatorSchema,
   miningCalculatorSchema,
 } from "@/lib/schemas";
-import { CurrencyCombobox } from "./currency-combobox";
+import { CurrencySelect } from "./currency-select";
 
 export function MiningCalculatorTab() {
   const [dailyProfit, setDailyProfit] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export function MiningCalculatorTab() {
     resolver: zodResolver(miningCalculatorSchema),
     defaultValues: {
       hashRate: 100,
-      crypto: "btc",
+      crypto: "bitcoin",
       powerConsumption: 1500,
       electricityCost: 0.1,
     },
@@ -116,12 +116,11 @@ export function MiningCalculatorTab() {
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel>Cryptocurrency</FormLabel>
-                  <CurrencyCombobox
+                  <CurrencySelect
                     items={cryptoCurrencies}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select crypto..."
-                    emptyText="No cryptocurrency found."
                   />
                   <FormMessage />
                 </FormItem>
