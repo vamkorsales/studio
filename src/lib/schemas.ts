@@ -50,3 +50,12 @@ export const futureValueCalculatorSchema = z.object({
 });
 
 export type FutureValueCalculatorSchema = z.infer<typeof futureValueCalculatorSchema>;
+
+export const compoundingCalculatorSchema = z.object({
+  principalAmount: z.coerce.number().positive({ message: "Principal amount must be positive." }),
+  apy: z.coerce.number().positive({ message: "APY must be positive." }),
+  investmentPeriodYears: z.coerce.number().positive({ message: "Investment period must be positive." }),
+  compoundingFrequency: z.enum(['daily', 'weekly', 'monthly', 'annually']),
+});
+
+export type CompoundingCalculatorSchema = z.infer<typeof compoundingCalculatorSchema>;

@@ -1,4 +1,5 @@
 import { getTrendingCoins } from '@/ai/flows/trending-coins-recommendation';
+import { CompoundingCalculatorTab } from '@/components/compounding-calculator-tab';
 import { ConverterTab } from '@/components/converter-tab';
 import { DcaCalculatorTab } from '@/components/dca-calculator-tab';
 import { FutureValueCalculatorTab } from '@/components/future-value-calculator-tab';
@@ -20,11 +21,12 @@ export default async function Home() {
       <Header />
       <main className="mt-8 w-full max-w-4xl">
         <Tabs defaultValue="converter" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 border bg-card">
+          <TabsList className="grid w-full grid-cols-6 border bg-card">
             <TabsTrigger value="converter">Converter</TabsTrigger>
             <TabsTrigger value="mining">Mining</TabsTrigger>
             <TabsTrigger value="dca">DCA</TabsTrigger>
             <TabsTrigger value="future">Future Value</TabsTrigger>
+            <TabsTrigger value="compounding">Compounding</TabsTrigger>
             <TabsTrigger value="trending">Trending</TabsTrigger>
           </TabsList>
           <TabsContent value="converter">
@@ -38,6 +40,9 @@ export default async function Home() {
           </TabsContent>
           <TabsContent value="future">
             <FutureValueCalculatorTab />
+          </TabsContent>
+          <TabsContent value="compounding">
+            <CompoundingCalculatorTab />
           </TabsContent>
           <TabsContent value="trending">
             <TrendingCoinsTab data={trendingCoinsData} />
