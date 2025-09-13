@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addDays } from "date-fns";
 
 export const converterSchema = z.object({
   amount: z.coerce.number().positive({ message: "Amount must be positive." }),
@@ -22,3 +23,18 @@ export const miningCalculatorSchema = z.object({
 });
 
 export type MiningCalculatorSchema = z.infer<typeof miningCalculatorSchema>;
+
+export const dcaCalculatorSchema = z.object({
+  investmentAmount: z.coerce.number().positive({ message: "Investment must be positive." }),
+  investmentFrequency: z.enum(['daily', 'weekly', 'monthly']),
+  crypto: z.string().min(1, { message: "Please select a cryptocurrency." }),
+  dateRange: z.object({
+    from: z.date(),
+    to: z.date(),
+  }).refine(data => data.from < data.to, {
+    message: "Start date must be before end date.",
+    path: ["from"],
+  }),
+});
+
+export type DcaCalculatorSchema = z.infer<typeof dcaCalculatorSchema>;

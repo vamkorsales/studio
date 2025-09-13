@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/trending-coins-recommendation.ts';
 import '@/ai/flows/crypto-converter-flow.ts';
 import '@/ai/flows/mining-calculator-flow.ts';
+import '@/ai/flows/dca-calculator-flow.ts';
