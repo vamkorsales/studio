@@ -69,9 +69,9 @@ export function CurrencyCombobox({
               {items.map((item) => (
                 <CommandItem
                   key={item.value}
-                  value={item.value} // Use value for selection
-                  onSelect={(currentValue) => {
-                    onChange(currentValue === value ? "" : currentValue);
+                  value={item.label} // Use label for filtering and display
+                  onSelect={() => {
+                    onChange(item.value);
                     setOpen(false);
                   }}
                 >
