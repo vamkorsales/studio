@@ -57,7 +57,6 @@ export function MiningCalculatorTab() {
     if (
       crypto &&
       crypto.blockReward &&
-      crypto.rate &&
       crypto.difficulty
     ) {
       // Simplified profitability calculation. This is for demonstration and not financially accurate.
@@ -65,7 +64,7 @@ export function MiningCalculatorTab() {
         (((values.hashRate * 1e6) /
           (crypto.difficulty * Math.pow(2, 32) / 600)) *
           crypto.blockReward *
-          crypto.rate) / 10;
+          1) / 10; // Placeholder for rate
 
       const powerCostPerDay =
         (values.powerConsumption / 1000) * 24 * values.electricityCost;
@@ -122,7 +121,6 @@ export function MiningCalculatorTab() {
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select crypto..."
-                    searchPlaceholder="Search crypto..."
                     emptyText="No cryptocurrency found."
                   />
                   <FormMessage />

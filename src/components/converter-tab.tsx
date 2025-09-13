@@ -123,7 +123,6 @@ export function ConverterTab() {
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select crypto..."
-                    searchPlaceholder="Search crypto..."
                     emptyText="No cryptocurrency found."
                   />
                   <FormMessage />
@@ -141,7 +140,6 @@ export function ConverterTab() {
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Select fiat..."
-                    searchPlaceholder="Search fiat..."
                     emptyText="No fiat currency found."
                   />
                   <FormMessage />

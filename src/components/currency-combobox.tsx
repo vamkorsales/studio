@@ -8,7 +8,6 @@ import {
   Command,
   CommandEmpty,
   CommandGroup,
-  CommandInput,
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
@@ -29,7 +28,6 @@ interface ComboboxProps {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
-  searchPlaceholder: string;
   emptyText: string;
 }
 
@@ -38,7 +36,6 @@ export function CurrencyCombobox({
   value,
   onChange,
   placeholder,
-  searchPlaceholder,
   emptyText,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
@@ -62,16 +59,15 @@ export function CurrencyCombobox({
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
         <Command>
-          <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>
             <CommandGroup>
               {items.map((item) => (
                 <CommandItem
                   key={item.value}
-                  value={item.label} // Use label for filtering and display
-                  onSelect={() => {
-                    onChange(item.value);
+                  value={item.value}
+                  onSelect={(currentValue) => {
+                    onChange(currentValue === value ? "" : currentValue);
                     setOpen(false);
                   }}
                 >
