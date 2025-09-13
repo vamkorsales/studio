@@ -5,6 +5,7 @@ import { ConverterTab } from '@/components/converter-tab';
 import { DcaCalculatorTab } from '@/components/dca-calculator-tab';
 import { FutureValueCalculatorTab } from '@/components/future-value-calculator-tab';
 import { Header } from '@/components/header';
+import { IncomeTaxCalculatorTab } from '@/components/income-tax-calculator-tab';
 import { MiningCalculatorTab } from '@/components/mining-calculator-tab';
 import { TrendingCoinsTab } from '@/components/trending-coins-tab';
 import {
@@ -22,13 +23,14 @@ export default async function Home() {
       <Header />
       <main className="mt-8 w-full max-w-4xl">
         <Tabs defaultValue="converter" className="w-full">
-          <TabsList className="grid w-full grid-cols-7 border bg-card">
+          <TabsList className="grid w-full grid-cols-8 border bg-card">
             <TabsTrigger value="converter">Converter</TabsTrigger>
             <TabsTrigger value="mining">Mining</TabsTrigger>
             <TabsTrigger value="dca">DCA</TabsTrigger>
             <TabsTrigger value="future">Future Value</TabsTrigger>
             <TabsTrigger value="compounding">Compounding</TabsTrigger>
             <TabsTrigger value="gains">Capital Gains</TabsTrigger>
+            <TabsTrigger value="tax">Income Tax</TabsTrigger>
             <TabsTrigger value="trending">Trending</TabsTrigger>
           </TabsList>
           <TabsContent value="converter">
@@ -48,6 +50,9 @@ export default async function Home() {
           </TabsContent>
            <TabsContent value="gains">
             <CapitalGainsCalculatorTab />
+          </TabsContent>
+           <TabsContent value="tax">
+            <IncomeTaxCalculatorTab />
           </TabsContent>
           <TabsContent value="trending">
             <TrendingCoinsTab data={trendingCoinsData} />
