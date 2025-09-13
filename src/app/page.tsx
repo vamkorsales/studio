@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getTrendingCoins } from '@/ai/flows/trending-coins-recommendation';
+import { useState } from 'react';
 import { CapitalGainsCalculatorTab } from '@/components/capital-gains-calculator-tab';
 import { CompoundingCalculatorTab } from '@/components/compounding-calculator-tab';
 import { ConverterTab } from '@/components/converter-tab';
@@ -10,7 +9,6 @@ import { FutureValueCalculatorTab } from '@/components/future-value-calculator-t
 import { Header } from '@/components/header';
 import { IncomeTaxCalculatorTab } from '@/components/income-tax-calculator-tab';
 import { MiningCalculatorTab } from '@/components/mining-calculator-tab';
-import { TrendingCoinsTab } from '@/components/trending-coins-tab';
 import {
   Sidebar,
   SidebarContent,
@@ -23,7 +21,6 @@ import {
 } from '@/components/ui/sidebar';
 import {
   Calculator,
-  Coins,
   Combine,
   FileOutput,
   Gauge,
@@ -32,7 +29,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { CryptoLogo } from '@/components/icons/crypto-logo';
-import type { TrendingCoinsOutput } from '@/ai/flows/trending-coins-recommendation';
 
 const tools = [
   { id: 'converter', label: 'Converter', icon: Combine },
@@ -42,7 +38,6 @@ const tools = [
   { id: 'compounding', label: 'Compounding', icon: Calculator },
   { id: 'gains', label: 'Capital Gains', icon: FileOutput },
   { id: 'tax', label: 'Income Tax', icon: Percent },
-  { id: 'trending', label: 'Trending', icon: Coins },
 ];
 
 export default function Home() {
@@ -64,8 +59,6 @@ export default function Home() {
         return <CapitalGainsCalculatorTab />;
       case 'tax':
         return <IncomeTaxCalculatorTab />;
-      case 'trending':
-        return <TrendingCoinsLoader />;
       default:
         return <ConverterTab />;
     }
@@ -113,32 +106,4 @@ export default function Home() {
       </SidebarInset>
     </>
   );
-}
-
-
-function TrendingCoinsLoader() {
-  const [data, setData] = useState<TrendingCoinsOutput | null>(null);
-  const [error, setError] = useState<Error | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getTrendingCoins()
-      .then(setData)
-      .catch(setError)
-      .finally(() => setLoading(false));
-  }, []);
-  
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-  
-  if (error) {
-    return <div className="text-destructive">Failed to load trending coins data.</div>
-  }
-
-  if (!data) {
-    return <div>No data available.</div>;
-  }
-
-  return <TrendingCoinsTab data={data} />;
 }
