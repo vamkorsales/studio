@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { IncomeTaxCalculatorSchema, incomeTaxCalculatorSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { countries } from "@/lib/countries";
 
 const StatCard = ({ label, value, description, isPositive }: { label: string; value: string; description?: string, isPositive?: boolean }) => (
   <Card>
@@ -27,22 +29,37 @@ const StatCard = ({ label, value, description, isPositive }: { label: string; va
 export function IncomeTaxCalculatorTab() {
   const [result, setResult] = useState<IncomeTaxCalculatorOutput | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>("USD");
   const { toast } = useToast();
+
+  const defaultCountry = countries.find(c => c.value === "us");
 
   const form = useForm<IncomeTaxCalculatorSchema>({
     resolver: zodResolver(incomeTaxCalculatorSchema),
     defaultValues: {
+      country: defaultCountry?.value || "",
       cryptoIncome: 1000,
-      taxRate: 25,
+      taxRate: defaultCountry?.taxRate || 0,
     },
   });
+
+  const handleCountryChange = (countryValue: string) => {
+    const country = countries.find(c => c.value === countryValue);
+    if (country) {
+      form.setValue("taxRate", country.taxRate);
+      setSelectedCurrency(country.currency);
+    }
+  };
 
   async function onSubmit(values: IncomeTaxCalculatorSchema) {
     setIsCalculating(true);
     setResult(null);
 
     try {
-      const apiResult = await calculateIncomeTax(values);
+      const apiResult = await calculateIncomeTax({
+        cryptoIncome: values.cryptoIncome,
+        taxRate: values.taxRate
+      });
       setResult(apiResult);
     } catch (error) {
       console.error("Income Tax Calculation failed:", error);
@@ -56,6 +73,10 @@ export function IncomeTaxCalculatorTab() {
     }
 
     setIsCalculating(false);
+  }
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: selectedCurrency }).format(value);
   }
 
   return (
@@ -73,10 +94,36 @@ export function IncomeTaxCalculatorTab() {
           <CardContent className="grid gap-6 sm:grid-cols-2">
             <FormField
               control={form.control}
+              name="country"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Country</FormLabel>
+                  <Select 
+                    onValueChange={(value) => {
+                        field.onChange(value);
+                        handleCountryChange(value);
+                    }} 
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a country" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {countries.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="cryptoIncome"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Crypto Income (FMV in $)</FormLabel>
+                  <FormLabel>Crypto Income (in {selectedCurrency})</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="1000" {...field} />
                   </FormControl>
@@ -115,11 +162,11 @@ export function IncomeTaxCalculatorTab() {
                 <CardContent className="grid gap-4 md:grid-cols-2">
                   <StatCard 
                     label="Taxable Income" 
-                    value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(result.taxableIncome)}
+                    value={formatCurrency(result.taxableIncome)}
                   />
                   <StatCard 
                     label="Estimated Tax Owed" 
-                    value={`${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(result.estimatedTaxOwed)}`}
+                    value={formatCurrency(result.estimatedTaxOwed)}
                     isPositive={false}
                   />
                 </CardContent>

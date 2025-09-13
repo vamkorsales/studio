@@ -78,6 +78,7 @@ export const capitalGainsCalculatorSchema = z.object({
 export type CapitalGainsCalculatorSchema = z.infer<typeof capitalGainsCalculatorSchema>;
 
 export const incomeTaxCalculatorSchema = z.object({
+    country: z.string().min(1, { message: "Please select a country." }),
     cryptoIncome: z.coerce.number().positive({ message: "Income amount must be positive." }),
     taxRate: z.coerce.number().min(0, { message: "Tax rate cannot be negative." }).max(100, { message: "Tax rate cannot be over 100." }),
 });
