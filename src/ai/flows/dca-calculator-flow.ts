@@ -10,7 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { differenceInDays, differenceInMonths, differenceInWeeks, addDays, addWeeks, addMonths, format } from 'date-fns';
+import { addDays, addWeeks, addMonths, format, isBefore, isEqual } from 'date-fns';
 
 const DcaCalculatorInputSchema = z.object({
   investmentAmount: z.number().describe('The amount of money to invest at each interval.'),
@@ -36,6 +36,27 @@ export async function calculateDca(input: DcaCalculatorInput): Promise<DcaCalcul
   return dcaCalculatorFlow(input);
 }
 
+// Helper function to get the price for a specific date
+async function getPriceOnDate(coinId: string, date: string): Promise<number | null> {
+  // CoinGecko API requires date in dd-mm-yyyy format
+  const formattedDate = format(new Date(date), 'dd-MM-yyyy');
+  const url = `https://api.coingecko.com/api/v3/coins/${coinId}/history?date=${formattedDate}&localization=false`;
+  
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      console.error(`Failed to fetch price for ${coinId} on ${date}: ${response.statusText}`);
+      return null;
+    }
+    const data = await response.json();
+    return data?.market_data?.current_price?.usd ?? null;
+  } catch (error) {
+    console.error(`Error fetching price for ${coinId} on ${date}:`, error);
+    return null;
+  }
+}
+
+
 const dcaCalculatorFlow = ai.defineFlow(
   {
     name: 'dcaCalculatorFlow',
@@ -56,28 +77,14 @@ const dcaCalculatorFlow = ai.defineFlow(
     const currentPrice = priceData[crypto]?.usd;
     if (typeof currentPrice !== 'number') throw new Error(`Current price data not found for ${crypto}`);
 
-    // 2. Get historical price data
-    const days = differenceInDays(end, start);
-    const historyApiUrl = `https://api.coingecko.com/api/v3/coins/${crypto}/market_chart?vs_currency=usd&days=${days + 1}&interval=daily`;
-    const historyResponse = await fetch(historyApiUrl);
-    if (!historyResponse.ok) throw new Error(`Failed to fetch historical prices: ${historyResponse.statusText}`);
-    const historyData = await historyResponse.json();
-    const prices: [number, number][] = historyData.prices;
-
-    if (!prices || prices.length === 0) {
-      throw new Error(`No historical price data found for ${crypto} in the selected range.`);
-    }
-
-    const priceMap = new Map(prices.map(([timestamp, price]) => [format(new Date(timestamp), 'yyyy-MM-dd'), price]));
-
     let totalInvested = 0;
     let totalCoins = 0;
     let currentDate = start;
     let numberOfInvestments = 0;
 
-    while (currentDate <= end) {
+    while (isBefore(currentDate, end) || isEqual(currentDate, end)) {
       const dateString = format(currentDate, 'yyyy-MM-dd');
-      const priceForDate = priceMap.get(dateString);
+      const priceForDate = await getPriceOnDate(crypto, dateString);
 
       if (priceForDate) {
         totalInvested += investmentAmount;
@@ -99,7 +106,7 @@ const dcaCalculatorFlow = ai.defineFlow(
     }
     
     if (totalInvested === 0) {
-      throw new Error("No investments were made in the selected period. Check if there is historical data available.");
+      throw new Error("No investments could be made. CoinGecko may not have historical data for the selected dates. Please try a different date range.");
     }
 
     const currentValue = totalCoins * currentPrice;
